@@ -11,19 +11,10 @@ const instrucao = mensagem.textContent;
 const rotulosFinanceiros = {
   "id": "ID",
   "nome": "Nome",
-  "aceitaParcelamento": "Aceita parcelamento",
   "ativo": "Ativo",
-  "formaPagamentoId": "ID da forma de pagamento",
-  "formaPagamentoNome": "Forma de pagamento",
   "clinicaId": "ID da clínica",
-  "clinicaNome": "Clínica",
   "contaBancariaId": "ID da conta bancária",
   "contaBancariaNome": "Conta bancária",
-  "baixaAutomatica": "Baixa automática",
-  "numeroMinimoParcelas": "Mínimo de parcelas",
-  "numeroMaximoParcelas": "Máximo de parcelas",
-  "percentualDesconto": "Percentual de desconto",
-  "percentualAcrescimo": "Percentual de acréscimo",
   "valorDesconto": "Valor do desconto",
   "valorAcrescimo": "Valor do acréscimo",
   "lancamentoId": "ID do lançamento",
@@ -53,22 +44,12 @@ const rotulosFinanceiros = {
   "pessoaId": "ID da pessoa",
   "pessoaNome": "Nome da pessoa",
   "dataConta": "Data da conta",
-  "pacienteId": "ID do paciente",
-  "pacienteNome": "Nome do paciente",
-  "agendamentoId": "ID do agendamento",
   "procedimentoId": "ID do procedimento",
   "quantidade": "Quantidade",
-  "valorProcedimento": "Valor do procedimento",
-  "valorTotalLiquido": "Valor total líquido",
   "executado": "Executado",
-  "dataExecucao": "Data de execução",
-  "profissionalExecutanteId": "ID do profissional executante",
-  "valorVenda": "Valor da venda",
-  "usuarioCadastroId": "ID do usuário de cadastro",
   "usuarioCadastroNome": "Nome do usuário de cadastro",
   "numeroNota": "Número da nota",
   "orcamentoId": "ID do orçamento",
-  "usuarioId": "ID do usuário",
   "valorTotal": "Valor total",
   "tipoDesconto": "Tipo de desconto",
   "tipoAcrescimo": "Tipo de acréscimo",
@@ -81,7 +62,6 @@ const rotulosFinanceiros = {
   "tipoConta": "Tipo de conta",
   "dataPagamentoFormatada": "Data do pagamento formatada",
   "version": "Versão",
-  "usuarioCadastro": "ID do usuário de cadastro",
   "idExterno": "ID externo",
   "produtoId": "ID do produto",
   "valor": "Valor",
@@ -95,29 +75,16 @@ const rotulosFinanceiros = {
   "lastUpdated": "Última atualização",
   "ultimaAlteracaoItem": "Última alteração de item",
   "totalLiquido": "Total líquido",
-  "valorLiquido": "Valor líquido",
-  "condicaoRecebimento": "Condição de recebimento",
-  "formaPagamento": "Forma de pagamento",
-  "bandeiraCartao": "Bandeira do cartão",
-  "acrescimos": "Acréscimos",
-  "descontos": "Descontos"
+  "valorLiquido": "Valor líquido"
 };
 
-const vendaExemplo = {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true};
 const itemExemplo = {id:301, nome:"Serviço de demonstração", quantidade:1, valor:150};
 const exemplosFinanceiros = {
-  "0": {id:1, nome:"Pix", aceitaParcelamento:false},
-  "1": {id:201, nome:"Pix", clinicaId:501, clinicaNome:"Clínica Exemplo", ativo:true},
   "2": {id:401, descricao:"Despesa de demonstração", valorPagar:75, valorPago:0, dataPagar:"2026-12-10"},
-  "3": {id:601, vendaId:101, descricao:"Recebimento de demonstração", valorReceber:150, valorRecebido:150, ativo:true},
   "4": {id:602, vendaId:102, descricao:"Recebimento inativado de demonstração", valorReceber:90, ativo:false, dataRemocao:"2026-12-10"},
-  "5": {vendaId:101, dataConta:"2026-12-10", clinicaNome:"Clínica Exemplo", valorVenda:150, ativo:true},
-  "6": vendaExemplo,
-  "7": vendaExemplo,
-  "8": {...vendaExemplo, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", ultimaAlteracaoItem:"10/12/26 15:10:32", usuarioCadastroNome:"Usuário de Demonstração"},
+  "8": {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", ultimaAlteracaoItem:"10/12/26 15:10:32", usuarioCadastroNome:"Usuário de Demonstração"},
   "9": {...itemExemplo, vendaId:101, valorTotal:150},
   "10": itemExemplo,
-  "11": {id:701, formaPagamento:"Pix", numeroParcelas:1, valor:150}
 };
 
 for (const [rotulo, opcoes] of [["Atendimento", catalogo], ["Financeiro", financeiro]]) {
