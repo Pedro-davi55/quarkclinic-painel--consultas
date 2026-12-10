@@ -104,7 +104,6 @@ function informar(texto, erro = false) {
 function mostrarFiltros() {
   const itemFinanceiro = financeiro[tipo.value];
   filtros.replaceChildren();
-  exemplo.textContent = itemFinanceiro ? "Testar com dados fictícios" : "Testar com ID 101";
   const parametros = itemFinanceiro?.parametros ?? [
     {nome:"id", rotulo:"ID do registro", tipo:"integer", obrigatorio:true}
   ];
