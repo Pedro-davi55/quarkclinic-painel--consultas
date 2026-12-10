@@ -53,27 +53,37 @@ async function consultar(request, modoFinanceiro = false) {
 }
 
 async function requisitarQuark(rota, token) {
-  const resposta = await fetch(api + rota, {
-    headers: {"Auth-Token": token, "Accept": "application/json"},
-    redirect: "error",
-    signal: AbortSignal.timeout(12000)
-  });
-  if (resposta.status === 401 || resposta.status === 403) return erro(resposta.status, "O QuarkClinic recusou o token ou o acesso a esta consulta.");
-  if (resposta.status === 204) return null;
-  if (resposta.status === 404) return erro(404, "Registro não encontrado para este token e ID.");
-  if (resposta.status === 429) return erro(429, "Limite de consultas do QuarkClinic atingido. Tente novamente em instantes.");
-  if (resposta.status === 500 && /^\/v1\/vendas\/[0-9]+(?:\?|$)/.test(rota)) {
-    // Esta rota legada retorna 500 quando a busca por ID não encontra uma venda.
-    const falha = await resposta.json().catch(() => null);
-    if (typeof falha?.errorDetail === "string" &&
-        /\b(?:javax\.persistence\.NoResultException|org\.springframework\.dao\.EmptyResultDataAccessException)\b/.test(falha.errorDetail)) {
-      return erro(404, "Venda não encontrada para este ID e token da organização.");
+  const controle = new AbortController();
+  const timeout = setTimeout(() => controle.abort(), 12000);
+  try {
+    const resposta = await fetch(api + rota, {
+      headers: {"Auth-Token": token, "Accept": "application/json"},
+      redirect: "error",
+      signal: controle.signal
+    });
+    if (resposta.status === 401 || resposta.status === 403) return erro(resposta.status, "O QuarkClinic recusou o token ou o acesso a esta consulta.");
+    if (resposta.status === 204) return null;
+    if (resposta.status === 404) return erro(404, "Registro não encontrado para este token e ID.");
+    if (resposta.status === 429) return erro(429, "Limite de consultas do QuarkClinic atingido. Tente novamente em instantes.");
+    if (resposta.status === 500 && /^\/v1\/vendas\/[0-9]+(?:\?|$)/.test(rota)) {
+      // Esta rota legada retorna 500 quando a busca por ID não encontra uma venda.
+      const falha = await resposta.json().catch(() => null);
+      if (typeof falha?.errorDetail === "string" &&
+          /\b(?:javax\.persistence\.NoResultException|org\.springframework\.dao\.EmptyResultDataAccessException)\b/.test(falha.errorDetail)) {
+        return erro(404, "Venda não encontrada para este ID e token da organização.");
+      }
     }
+    if (!resposta.ok) return erro(502, "O QuarkClinic não concluiu a consulta.");
+    const dados = await resposta.json();
+    if (dados?.status !== "OK" || !Object.hasOwn(dados, "response")) return erro(502, "O QuarkClinic retornou um erro. Confira o token e o ID.");
+    return dados.response;
+  } catch (falha) {
+    if (controle.signal.aborted) return erro(504, "O QuarkClinic demorou para responder. Tente novamente.");
+    console.error("Falha na chamada ao QuarkClinic", falha?.name ?? "Error");
+    return erro(502, "Falha de comunicação com o QuarkClinic.");
+  } finally {
+    clearTimeout(timeout);
   }
-  if (!resposta.ok) return erro(502, "O QuarkClinic não concluiu a consulta.");
-  const dados = await resposta.json();
-  if (dados?.status !== "OK" || !Object.hasOwn(dados, "response")) return erro(502, "O QuarkClinic retornou um erro. Confira o token e o ID.");
-  return dados.response;
 }
 
 function dataFinanceira(valor) {
