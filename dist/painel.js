@@ -1,115 +1,146 @@
 const formulario = document.querySelector("#consulta");
 const tipo = document.querySelector("#tipo");
-const registro = document.querySelector("#registro");
+const filtros = document.querySelector("#filtros");
+const token = document.querySelector("#token");
 const mensagem = document.querySelector("#mensagem");
 const resultado = document.querySelector("#resultado");
 const limpar = document.querySelector("#limpar");
-const atalhos = document.querySelector("#atalhos");
-const token = document.querySelector("#token");
+const exemplo = document.querySelector("#exemplo");
 const instrucao = mensagem.textContent;
 
-function destacarTipo() {
-  for (const botao of atalhos.children) {
-    botao.setAttribute("aria-pressed", String(botao.value === tipo.value));
+for (const [rotulo, opcoes] of [["Atendimento", catalogo], ["Financeiro", financeiro]]) {
+  const grupo = document.createElement("optgroup");
+  grupo.label = rotulo;
+  for (const [codigo, consulta] of Object.entries(opcoes)) {
+    grupo.append(new Option(consulta.nome, codigo));
   }
+  tipo.append(grupo);
 }
-
-for (const [codigo, item] of Object.entries(catalogo)) {
-  tipo.add(new Option(item.nome, codigo));
-  const botao = document.createElement("button");
-  botao.type = "button";
-  botao.value = codigo;
-  botao.textContent = item.nome;
-  botao.addEventListener("click", () => {
-    tipo.value = codigo;
-    destacarTipo();
-    registro.focus();
-  });
-  atalhos.append(botao);
-}
-destacarTipo();
-tipo.addEventListener("change", destacarTipo);
 
 function informar(texto, erro = false) {
   mensagem.textContent = texto;
   mensagem.classList.toggle("erro", erro);
 }
 
-async function consultar(demo) {
-  const item = catalogo[tipo.value];
-  const numero = BigInt(registro.value);
+function mostrarFiltros() {
+  const itemFinanceiro = financeiro[tipo.value];
+  filtros.replaceChildren();
+  exemplo.hidden = Boolean(itemFinanceiro);
+  const parametros = itemFinanceiro?.parametros ?? [
+    {nome:"id", rotulo:"ID do registro", tipo:"integer", obrigatorio:true}
+  ];
+  for (const parametro of parametros) {
+    const label = document.createElement("label");
+    const campo = document.createElement(parametro.tipo === "boolean" ? "select" : "input");
+    campo.id = "filtro-" + parametro.nome;
+    campo.name = parametro.nome;
+    campo.required = parametro.obrigatorio;
+    label.htmlFor = campo.id;
+    label.textContent = parametro.rotulo;
+    if (parametro.tipo === "boolean") {
+      campo.add(new Option("Padrão da API", ""));
+      campo.add(new Option("Sim", "true"));
+      campo.add(new Option("Não", "false"));
+    } else if (parametro.tipo === "date") {
+      campo.type = "date";
+    } else {
+      campo.inputMode = "numeric";
+      campo.pattern = "[0-9]{1,19}";
+      campo.maxLength = 19;
+    }
+    filtros.append(label, campo);
+  }
   resultado.replaceChildren();
-  resultado.hidden = true;
-  limpar.hidden = false;
-  if (numero <= 0n || numero >= BigInt(item.limite)) {
-    informar("Informe um ID inteiro positivo dentro do limite da consulta.", true);
-    registro.focus();
-    return;
-  }
-  const id = String(numero);
-  let campos = item.campos;
-  if (!demo) {
-    const chave = token.value.trim();
-    token.value = "";
-    if (!chave) {
-      informar("Informe o token da organização.", true);
-      token.focus();
-      return;
-    }
-    const controles = Array.from(formulario.elements);
-    controles.forEach(controle => { controle.disabled = true; });
-    limpar.disabled = true;
-    informar("Consultando o QuarkClinic…");
-    try {
-      const resposta = await fetch("/api/consulta", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({tipo: tipo.value, id, token: chave})
-      });
-      const dados = await resposta.json();
-      if (!resposta.ok) {
-        informar(dados.erro, true);
-        return;
-      }
-      campos = dados.campos;
-    } catch {
-      informar("Não foi possível concluir a consulta. Tente novamente.", true);
-      return;
-    } finally {
-      controles.forEach(controle => { controle.disabled = false; });
-      limpar.disabled = false;
-    }
-  }
-  for (const campo of [{rotulo:"ID", valor:id}, ...campos]) {
-    const bloco = document.createElement("div");
-    const rotulo = document.createElement("dt");
-    const valor = document.createElement("dd");
-    rotulo.textContent = campo.rotulo;
-    valor.textContent = campo.valor;
-    bloco.append(rotulo, valor);
-    resultado.append(bloco);
-  }
-  resultado.hidden = false;
-  informar(item.nome + " · ID " + id + (demo ? " · Demonstração" : ""));
+  limpar.hidden = true;
+  informar(instrucao);
 }
 
-formulario.addEventListener("submit", (evento) => {
+function criarLista(campos) {
+  const lista = document.createElement("dl");
+  for (const {rotulo, valor} of campos) {
+    const bloco = document.createElement("div");
+    const termo = document.createElement("dt");
+    const descricao = document.createElement("dd");
+    termo.textContent = rotulo;
+    descricao.textContent = typeof valor === "boolean" ? (valor ? "Sim" : "Não") : valor;
+    bloco.append(termo, descricao);
+    lista.append(bloco);
+  }
+  return lista;
+}
+
+function mostrarRegistro(id, campos, demo = false) {
+  informar(catalogo[tipo.value].nome + " · ID " + id + (demo ? " · Demonstração" : ""));
+  resultado.replaceChildren(criarLista([{rotulo:"ID", valor:id}, ...campos]));
+  limpar.hidden = false;
+}
+
+function mostrarFinanceiro(registros) {
+  informar(registros.length ? registros.length + " registro(s) nesta resposta." : "Nenhum registro encontrado.");
+  for (const [indice, registro] of registros.entries()) {
+    const artigo = document.createElement("article");
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Registro " + (indice + 1);
+    const campos = Object.entries(registro).map(([chave, valor]) => {
+      const texto = chave.replace(/([a-z])([A-Z])/g, "$1 $2");
+      return {rotulo:texto.charAt(0).toUpperCase() + texto.slice(1), valor};
+    });
+    artigo.append(titulo, criarLista(campos));
+    resultado.append(artigo);
+  }
+  limpar.hidden = false;
+}
+
+tipo.addEventListener("change", mostrarFiltros);
+if (location.hash === "#financeiro") tipo.value = Object.keys(financeiro)[0];
+mostrarFiltros();
+
+formulario.addEventListener("submit", async evento => {
   evento.preventDefault();
-  consultar(false);
+  const valores = Object.fromEntries(new FormData(formulario));
+  const codigo = tipo.value;
+  const modoFinanceiro = Object.hasOwn(financeiro, codigo);
+  const chave = token.value.trim();
+  if (!chave) {
+    informar("Informe o token da organização.", true);
+    token.focus();
+    return;
+  }
+  const dados = modoFinanceiro
+    ? {tipo:codigo, filtros:valores, token:chave}
+    : {tipo:codigo, id:valores.id, token:chave};
+  token.value = "";
+  const controles = Array.from(formulario.elements);
+  controles.forEach(campo => { campo.disabled = true; });
+  resultado.replaceChildren();
+  limpar.hidden = true;
+  informar("Consultando o QuarkClinic…");
+  try {
+    const resposta = await fetch(modoFinanceiro ? "/api/financeiro" : "/api/consulta", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(dados)
+    });
+    const conteudo = await resposta.json();
+    if (!resposta.ok) {
+      informar(conteudo.erro, true);
+      return;
+    }
+    if (modoFinanceiro) mostrarFinanceiro(conteudo.registros);
+    else mostrarRegistro(String(BigInt(valores.id)), conteudo.campos);
+  } catch {
+    informar("Não foi possível concluir a consulta. Tente novamente.", true);
+  } finally {
+    controles.forEach(campo => { campo.disabled = false; });
+  }
 });
 
-document.querySelector("#exemplo").addEventListener("click", () => {
-  registro.value = "101";
+exemplo.addEventListener("click", () => {
+  filtros.querySelector("input").value = "101";
   token.value = "";
-  consultar(true);
+  mostrarRegistro("101", catalogo[tipo.value].campos, true);
 });
 
 limpar.addEventListener("click", () => {
-  resultado.replaceChildren();
-  resultado.hidden = true;
-  limpar.hidden = true;
-  informar(instrucao);
-  registro.value = "";
   token.value = "";
-  registro.focus();
+  mostrarFiltros();
+  (filtros.querySelector("input, select") ?? token).focus();
 });
