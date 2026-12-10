@@ -102,6 +102,21 @@ const dataBrasil = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric"
 });
 
+function formatarDataHoraVenda(valor) {
+  if (typeof valor !== "string") return valor;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.exec(valor);
+  if (iso) {
+    const [, ano, mes, dia, horario] = iso;
+    return [dia, mes, ano.slice(-2)].join("/") + (horario ? " " + horario : "");
+  }
+  const local = /^(\d{2})[-/](\d{2})[-/](\d{4})(?: (\d{2}:\d{2}:\d{2}))?$/.exec(valor);
+  if (local) {
+    const [, dia, mes, ano, horario] = local;
+    return [dia, mes, ano.slice(-2)].join("/") + (horario ? " " + horario : "");
+  }
+  return valor;
+}
+
 function formatarDataVenda(valor) {
   if (typeof valor === "string") {
     const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/.exec(valor);
@@ -174,7 +189,9 @@ async function consultarFinanceiro(dados, item, token) {
               /^\d{2}[-/]\d{2}[-/]\d{4}$/.test(registro.dataPagamentoFormatada ?? "")) {
             valor = registro.dataPagamentoFormatada;
           }
-          valor = formatarDataVenda(valor);
+          valor = chave === "dataConta" || chave === "dateCreated"
+            ? formatarDataHoraVenda(valor)
+            : formatarDataVenda(valor);
         }
         if (chave === "usuarioCadastroNome" && (typeof valor !== "string" || !valor.trim())) return [];
         return ["string","number","boolean"].includes(typeof valor) ? [[chave,valor]] : [];
