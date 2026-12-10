@@ -84,7 +84,7 @@ const exemplosFinanceiros = {
   "4": {id:602, vendaId:102, descricao:"Recebimento inativado de demonstração", valorReceber:90, ativo:false, dataRemocao:"2026-12-10"},
   "8": {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", ultimaAlteracaoItem:"10/12/26 15:10:32", usuarioCadastroNome:"Usuário de Demonstração"},
   "9": {...itemExemplo, vendaId:101, valorTotal:150},
-  "10": itemExemplo,
+  "10": {...itemExemplo, lastUpdated:"10/12/26 15:10:32"},
 };
 
 for (const [rotulo, opcoes] of [["Atendimento", catalogo], ["Financeiro", financeiro]]) {
