@@ -58,9 +58,13 @@ async function requisitarQuark(rota, token) {
   try {
     const resposta = await fetch(api + rota, {
       headers: {"Auth-Token": token, "Accept": "application/json"},
-      redirect: "error",
+      redirect: "manual",
       signal: controle.signal
     });
+    if (resposta.status >= 300 && resposta.status < 400) {
+      await resposta.body?.cancel();
+      return erro(502, "O QuarkClinic respondeu com um redirecionamento inesperado.");
+    }
     if (resposta.status === 401 || resposta.status === 403) return erro(resposta.status, "O QuarkClinic recusou o token ou o acesso a esta consulta.");
     if (resposta.status === 204) return null;
     if (resposta.status === 404) return erro(404, "Registro não encontrado para este token e ID.");
