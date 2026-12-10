@@ -97,6 +97,24 @@ function dataFinanceira(valor) {
   return valor.split("-").reverse().join("-");
 }
 
+const camposDataVenda = new Set(["dataPagamento", "dataPagamentoFormatada", "dataConta", "dateCreated"]);
+const dataBrasil = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric"
+});
+
+function formatarDataVenda(valor) {
+  if (typeof valor === "string") {
+    const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/.exec(valor);
+    if (iso) return iso[3] + "/" + iso[2] + "/" + iso[1];
+    const local = /^(\d{2})[-/](\d{2})[-/](\d{4})$/.exec(valor);
+    if (local) return local.slice(1).join("/");
+  }
+  if (typeof valor === "number" && Number.isFinite(new Date(valor).getTime())) {
+    return dataBrasil.format(valor);
+  }
+  return valor;
+}
+
 async function consultarFinanceiro(dados, item, token) {
   const filtros = dados.filtros;
   if (!filtros || typeof filtros !== "object" || Array.isArray(filtros)) {
@@ -150,7 +168,14 @@ async function consultarFinanceiro(dados, item, token) {
         }
       }
       const campos = Object.fromEntries(item.campos.flatMap(chave => {
-        const valor = registro?.[chave];
+        let valor = registro?.[chave];
+        if (item.rota === "/v1/vendas/{id}" && camposDataVenda.has(chave)) {
+          if (chave === "dataPagamento" && typeof valor === "number" &&
+              /^\d{2}[-/]\d{2}[-/]\d{4}$/.test(registro.dataPagamentoFormatada ?? "")) {
+            valor = registro.dataPagamentoFormatada;
+          }
+          valor = formatarDataVenda(valor);
+        }
         if (chave === "usuarioCadastroNome" && (typeof valor !== "string" || !valor.trim())) return [];
         return ["string","number","boolean"].includes(typeof valor) ? [[chave,valor]] : [];
       }));
