@@ -62,6 +62,14 @@ async function requisitarQuark(rota, token) {
   if (resposta.status === 204) return null;
   if (resposta.status === 404) return erro(404, "Registro não encontrado para este token e ID.");
   if (resposta.status === 429) return erro(429, "Limite de consultas do QuarkClinic atingido. Tente novamente em instantes.");
+  if (resposta.status === 500 && /^\/v1\/vendas\/[0-9]+(?:\?|$)/.test(rota)) {
+    // Esta rota legada retorna 500 quando a busca por ID não encontra uma venda.
+    const falha = await resposta.json().catch(() => null);
+    if (typeof falha?.errorDetail === "string" &&
+        /\b(?:javax\.persistence\.NoResultException|org\.springframework\.dao\.EmptyResultDataAccessException)\b/.test(falha.errorDetail)) {
+      return erro(404, "Venda não encontrada para este ID e token da organização.");
+    }
+  }
   if (!resposta.ok) return erro(502, "O QuarkClinic não concluiu a consulta.");
   const dados = await resposta.json();
   if (dados?.status !== "OK" || !Object.hasOwn(dados, "response")) return erro(502, "O QuarkClinic retornou um erro. Confira o token e o ID.");
