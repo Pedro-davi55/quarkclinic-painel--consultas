@@ -69,6 +69,10 @@ const rotulosFinanceiros = {
 
 const itemExemplo = {id:301, nome:"Serviço de demonstração", quantidade:1, valor:150};
 const exemplosFinanceiros = {
+  "4": [
+    {id:"601", descricao:"Recebimento de consulta", valorReceber:150},
+    {id:"602", descricao:"Recebimento de procedimento", valorReceber:85.5}
+  ],
   "2": {id:401, descricao:"Despesa de demonstração", valorPagar:75, valorPago:0, dataPagar:"2026-12-10"},
   "8": {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", ultimaAlteracaoItem:"10/12/26 15:10:32", usuarioCadastroNome:"Usuário de Demonstração"},
   "9": {...itemExemplo, vendaId:101, valorTotal:150},
@@ -115,6 +119,13 @@ function mostrarFiltros() {
       campo.maxLength = 19;
     }
     filtros.append(label, campo);
+    if (itemFinanceiro?.tabela && parametro.nome === "page") {
+      const ajuda = document.createElement("small");
+      ajuda.id = "ajuda-pagina";
+      ajuda.textContent = "Deixe em branco para listar todas as páginas do período.";
+      campo.setAttribute("aria-describedby", ajuda.id);
+      filtros.append(ajuda);
+    }
   }
   resultado.replaceChildren();
   limpar.hidden = true;
@@ -141,10 +152,61 @@ function mostrarRegistro(id, campos, demo = false) {
   limpar.hidden = false;
 }
 
+const moeda = new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"});
+
+function tabelaContas(registros) {
+  const area = document.createElement("div");
+  area.className = "tabela-contas";
+  const tabela = document.createElement("table");
+  tabela.setAttribute("aria-label", "Contas a receber inativas");
+  const cabecalho = tabela.createTHead().insertRow();
+  for (const rotulo of ["ID da conta", "Descrição", "Valor", "Ação"]) {
+    const coluna = document.createElement("th");
+    coluna.scope = "col";
+    coluna.textContent = rotulo;
+    cabecalho.append(coluna);
+  }
+  const corpo = tabela.createTBody();
+  for (const conta of registros) {
+    const linha = corpo.insertRow();
+    const id = linha.insertCell();
+    id.textContent = conta.id;
+    linha.insertCell().textContent = conta.descricao || "—";
+    linha.insertCell().textContent = typeof conta.valorReceber === "number" ? moeda.format(conta.valorReceber) : "—";
+    const copiar = document.createElement("button");
+    copiar.type = "button";
+    copiar.textContent = "Copiar ID";
+    copiar.setAttribute("aria-label", "Copiar ID da conta " + conta.id);
+    copiar.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(conta.id);
+        informar("ID " + conta.id + " copiado.");
+      } catch {
+        const selecao = window.getSelection();
+        if (selecao) {
+          selecao.removeAllRanges();
+          const intervalo = document.createRange();
+          intervalo.selectNodeContents(id);
+          selecao.addRange(intervalo);
+        }
+        informar("Copie o ID diretamente da tabela.");
+      }
+    });
+    linha.insertCell().append(copiar);
+  }
+  area.append(tabela);
+  return area;
+}
+
 function mostrarFinanceiro(registros, demonstracao = false) {
   resultado.replaceChildren();
   const resumo = registros.length ? registros.length + " registro(s) nesta resposta." : "Nenhum registro encontrado.";
   informar(demonstracao ? "Demonstração · " + financeiro[tipo.value].nome + " · " + resumo : resumo);
+  if (financeiro[tipo.value].tabela) {
+    if (registros.length) resultado.append(tabelaContas(registros));
+    limpar.hidden = false;
+    return;
+  }
   for (const [indice, registro] of registros.entries()) {
     const artigo = document.createElement("article");
     const titulo = document.createElement("h3");
@@ -203,7 +265,8 @@ formulario.addEventListener("submit", async evento => {
 exemplo.addEventListener("click", () => {
   token.value = "";
   if (Object.hasOwn(financeiro, tipo.value)) {
-    mostrarFinanceiro([exemplosFinanceiros[tipo.value]], true);
+    const dados = exemplosFinanceiros[tipo.value];
+    mostrarFinanceiro(Array.isArray(dados) ? dados : [dados], true);
     return;
   }
   filtros.querySelector("input").value = "101";

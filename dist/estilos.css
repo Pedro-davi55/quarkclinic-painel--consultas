@@ -36,3 +36,11 @@ dd{margin:.15rem 0 0;font-weight:650}
 form .principal, #exemplo{margin-top:1rem}
 #resultado article{margin-top:1rem;border-top:1px solid #d5e1e7;padding-top:.75rem}
 #resultado h3{margin:0;font-size:1rem}
+
+.tabela-contas{overflow-x:auto}
+.tabela-contas table{width:100%;border-collapse:collapse;text-align:left}
+.tabela-contas th,.tabela-contas td{padding:.65rem .5rem;border-bottom:1px solid #d5e1e7}
+.tabela-contas th{font-size:.9rem;background:#eef5f7}
+.tabela-contas td:nth-child(3),.tabela-contas button{white-space:nowrap}
+.tabela-contas button{padding:.35rem .55rem}
+#ajuda-pagina{display:block;margin-top:.25rem;color:#496472}
