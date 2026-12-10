@@ -83,7 +83,8 @@ function mostrarFinanceiro(registros) {
     titulo.textContent = "Registro " + (indice + 1);
     const campos = Object.entries(registro).map(([chave, valor]) => {
       const texto = chave.replace(/([a-z])([A-Z])/g, "$1 $2");
-      return {rotulo:texto.charAt(0).toUpperCase() + texto.slice(1), valor};
+      const rotulo = chave === "usuarioCadastroNome" ? "Nome do usuário de cadastro" : texto.charAt(0).toUpperCase() + texto.slice(1);
+      return {rotulo, valor};
     });
     artigo.append(titulo, criarLista(campos));
     resultado.append(artigo);
