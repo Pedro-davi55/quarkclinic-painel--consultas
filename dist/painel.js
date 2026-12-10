@@ -93,6 +93,7 @@ const rotulosFinanceiros = {
   "valorAcrescimoFormaPagamento": "Acréscimo da forma de pagamento",
   "idVendaRemocao": "ID da venda de remoção",
   "lastUpdated": "Última atualização",
+  "ultimaAlteracaoItem": "Última alteração de item",
   "totalLiquido": "Total líquido",
   "valorLiquido": "Valor líquido",
   "condicaoRecebimento": "Condição de recebimento",
@@ -113,7 +114,7 @@ const exemplosFinanceiros = {
   "5": {vendaId:101, dataConta:"2026-12-10", clinicaNome:"Clínica Exemplo", valorVenda:150, ativo:true},
   "6": vendaExemplo,
   "7": vendaExemplo,
-  "8": {...vendaExemplo, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", usuarioCadastroNome:"Usuário de Demonstração"},
+  "8": {...vendaExemplo, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", ultimaAlteracaoItem:"10/12/26 15:10:32", usuarioCadastroNome:"Usuário de Demonstração"},
   "9": {...itemExemplo, vendaId:101, valorTotal:150},
   "10": itemExemplo,
   "11": {id:701, formaPagamento:"Pix", numeroParcelas:1, valor:150}
