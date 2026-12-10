@@ -32,3 +32,10 @@ dl div{background:#f0f6f7;border-radius:.5rem;padding:.625rem;overflow-wrap:anyw
 dd{margin:.15rem 0 0;font-weight:650}
 [hidden]{display:none!important}
 @media(max-width:44rem){.painel{grid-template-columns:1fr}main{margin-top:1rem}}
+.secoes{display:flex;flex-wrap:wrap;margin:1rem 0 0;gap:1rem}
+.secoes a{color:#a2f1df;text-underline-offset:.2em}
+#financeiro{margin-top:2rem;scroll-margin-top:1rem}
+#financeiro h3{margin:0 0 .75rem;font-size:1.05rem}
+#finance-form .principal{margin-top:1rem}
+#finance-resultados article{margin-top:1rem;border-top:1px solid #d5e1e7;padding-top:.75rem}
+#finance-resultados h4{margin:0}

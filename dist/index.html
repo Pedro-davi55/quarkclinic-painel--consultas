@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="estilos.css">
 <script defer src="catalogo.js"></script>
 <script defer src="painel.js"></script>
+<script defer src="finance-catalogo.js"></script>
+<script defer src="financeiro.js"></script>
 </head>
 <body>
 <header><div class="marca"><span aria-hidden="true">Q</span><strong>QuarkClinic</strong></div><p>Consultas por ID</p></header>
@@ -15,6 +17,7 @@
   <p>Atendimento</p>
   <h1>Painel de consultas</h1>
   <p>Localize registros por ID e visualize os detalhes em um só lugar.</p>
+  <nav class="secoes" aria-label="Seções do painel"><a href="#categorias">Consultas por ID</a><a href="#financeiro">Financeiro</a></nav>
 </section>
 <section aria-labelledby="categorias">
   <h2 id="categorias">Tipos de registro</h2>
@@ -39,6 +42,25 @@
     <dl id="resultado" hidden></dl>
   </section>
 </div>
+<section id="financeiro" aria-labelledby="finance-titulo">
+  <h2 id="finance-titulo">Financeiro</h2>
+  <div class="painel">
+    <form id="finance-form">
+      <h3>Consulta financeira</h3>
+      <label for="finance-tipo">Tipo de consulta</label>
+      <select id="finance-tipo" required></select>
+      <div id="finance-parametros"></div>
+      <label for="finance-token">Token da organização</label>
+      <input id="finance-token" type="password" maxlength="4096" autocomplete="off" spellcheck="false" required>
+      <button class="principal">Consultar financeiro</button>
+    </form>
+    <section class="resultado" aria-labelledby="finance-resultado-titulo">
+      <h3 id="finance-resultado-titulo">Resultado financeiro</h3>
+      <p id="finance-mensagem" role="status">Selecione uma consulta e preencha os filtros.</p>
+      <div id="finance-resultados"></div>
+    </section>
+  </div>
+</section>
 </main>
 </body>
 </html>
