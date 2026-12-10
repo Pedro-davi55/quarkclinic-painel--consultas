@@ -8,6 +8,100 @@ const limpar = document.querySelector("#limpar");
 const exemplo = document.querySelector("#exemplo");
 const instrucao = mensagem.textContent;
 
+const rotulosFinanceiros = {
+  "id": "ID",
+  "nome": "Nome",
+  "aceitaParcelamento": "Aceita parcelamento",
+  "ativo": "Ativo",
+  "formaPagamentoId": "ID da forma de pagamento",
+  "formaPagamentoNome": "Forma de pagamento",
+  "clinicaId": "ID da clínica",
+  "clinicaNome": "Clínica",
+  "contaBancariaId": "ID da conta bancária",
+  "contaBancariaNome": "Conta bancária",
+  "baixaAutomatica": "Baixa automática",
+  "numeroMinimoParcelas": "Mínimo de parcelas",
+  "numeroMaximoParcelas": "Máximo de parcelas",
+  "percentualDesconto": "Percentual de desconto",
+  "percentualAcrescimo": "Percentual de acréscimo",
+  "valorDesconto": "Valor do desconto",
+  "valorAcrescimo": "Valor do acréscimo",
+  "lancamentoId": "ID do lançamento",
+  "descricao": "Descrição",
+  "valorPagar": "Valor a pagar",
+  "valorPago": "Valor pago",
+  "referencia": "Referência",
+  "numeroParcelas": "Número de parcelas",
+  "dataPagar": "Data a pagar",
+  "dataBaixa": "Data da baixa",
+  "mesAnoCompetencia": "Competência",
+  "dateCreated": "Data de criação",
+  "dateDelete": "Data de exclusão",
+  "contaRestante": "Conta restante",
+  "contaComRepeticao": "Conta recorrente",
+  "numeroReferencia": "Número de referência",
+  "idItemPlanoConta": "ID do item do plano de contas",
+  "statusSync": "Status de sincronização",
+  "vendaId": "ID da venda",
+  "deletado": "Excluído",
+  "centroCustoId": "ID do centro de custo",
+  "centroCustoNome": "Centro de custo",
+  "dataRemocao": "Data da remoção",
+  "dataReceber": "Data a receber",
+  "valorReceber": "Valor a receber",
+  "valorRecebido": "Valor recebido",
+  "pessoaId": "ID da pessoa",
+  "pessoaNome": "Nome da pessoa",
+  "dataConta": "Data da conta",
+  "pacienteId": "ID do paciente",
+  "pacienteNome": "Nome do paciente",
+  "agendamentoId": "ID do agendamento",
+  "procedimentoId": "ID do procedimento",
+  "quantidade": "Quantidade",
+  "valorProcedimento": "Valor do procedimento",
+  "valorTotalLiquido": "Valor total líquido",
+  "executado": "Executado",
+  "dataExecucao": "Data de execução",
+  "profissionalExecutanteId": "ID do profissional executante",
+  "valorVenda": "Valor da venda",
+  "usuarioCadastroId": "ID do usuário de cadastro",
+  "usuarioCadastroNome": "Nome do usuário de cadastro",
+  "numeroNota": "Número da nota",
+  "orcamentoId": "ID do orçamento",
+  "usuarioId": "ID do usuário",
+  "valorTotal": "Valor total",
+  "tipoDesconto": "Tipo de desconto",
+  "tipoAcrescimo": "Tipo de acréscimo",
+  "descontoInformado": "Desconto informado",
+  "acrescimoInformado": "Acréscimo informado",
+  "estornada": "Estornada",
+  "oberservacao": "Observação",
+  "dataPagamento": "Data do pagamento",
+  "marcacaoId": "ID da marcação",
+  "tipoConta": "Tipo de conta",
+  "dataPagamentoFormatada": "Data do pagamento formatada",
+  "version": "Versão",
+  "usuarioCadastro": "ID do usuário de cadastro",
+  "idExterno": "ID externo",
+  "produtoId": "ID do produto",
+  "valor": "Valor",
+  "especialidadeId": "ID da especialidade",
+  "codMerge": "Código de mesclagem",
+  "movementId": "ID do movimento",
+  "contaFaturamentoConvenioId": "ID da conta de faturamento do convênio",
+  "valorDescontoFormaPagamento": "Desconto da forma de pagamento",
+  "valorAcrescimoFormaPagamento": "Acréscimo da forma de pagamento",
+  "idVendaRemocao": "ID da venda de remoção",
+  "lastUpdated": "Última atualização",
+  "totalLiquido": "Total líquido",
+  "valorLiquido": "Valor líquido",
+  "condicaoRecebimento": "Condição de recebimento",
+  "formaPagamento": "Forma de pagamento",
+  "bandeiraCartao": "Bandeira do cartão",
+  "acrescimos": "Acréscimos",
+  "descontos": "Descontos"
+};
+
 const vendaExemplo = {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true};
 const itemExemplo = {id:301, nome:"Serviço de demonstração", quantidade:1, valor:150};
 const exemplosFinanceiros = {
@@ -100,11 +194,9 @@ function mostrarFinanceiro(registros, demonstracao = false) {
     const artigo = document.createElement("article");
     const titulo = document.createElement("h3");
     titulo.textContent = "Registro " + (indice + 1);
-    const campos = Object.entries(registro).map(([chave, valor]) => {
-      const texto = chave.replace(/([a-z])([A-Z])/g, "$1 $2");
-      const rotulo = chave === "usuarioCadastroNome" ? "Nome do usuário de cadastro" : texto.charAt(0).toUpperCase() + texto.slice(1);
-      return {rotulo, valor};
-    });
+    const campos = financeiro[tipo.value].campos
+      .filter(chave => Object.hasOwn(registro, chave))
+      .map(chave => ({rotulo: rotulosFinanceiros[chave], valor: registro[chave]}));
     artigo.append(titulo, criarLista(campos));
     resultado.append(artigo);
   }
