@@ -9,7 +9,7 @@
 <script defer src="painel.js"></script>
 </head>
 <body>
-<header><div class="marca"><span aria-hidden="true">Q</span><strong>QuarkClinic</strong></div><p>Demonstração</p></header>
+<header><div class="marca"><span aria-hidden="true">Q</span><strong>QuarkClinic</strong></div><p>Consultas por ID</p></header>
 <main>
 <section class="intro">
   <p>Atendimento</p>
@@ -27,7 +27,9 @@
     <select id="tipo" required></select>
     <label for="registro">ID do registro</label>
     <input id="registro" inputmode="numeric" maxlength="19" pattern="[0-9]{1,19}" placeholder="Ex. 101" required aria-describedby="ajuda">
-    <p id="ajuda">Os resultados usam dados fictícios.</p>
+    <label for="token">Token da organização</label>
+    <input id="token" type="password" maxlength="4096" autocomplete="off" spellcheck="false" aria-describedby="ajuda">
+    <p id="ajuda">Informe o token para consultar o QuarkClinic. Para usar dados fictícios, clique em Testar com ID 101.</p>
     <button class="principal">Consultar registro</button>
     <button id="exemplo" type="button" class="secundario">Testar com ID 101</button>
   </form>
