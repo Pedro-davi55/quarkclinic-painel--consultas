@@ -8,6 +8,23 @@ const limpar = document.querySelector("#limpar");
 const exemplo = document.querySelector("#exemplo");
 const instrucao = mensagem.textContent;
 
+const vendaExemplo = {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true};
+const itemExemplo = {id:301, nome:"Serviço de demonstração", quantidade:1, valor:150};
+const exemplosFinanceiros = {
+  "0": {id:1, nome:"Pix", aceitaParcelamento:false},
+  "1": {id:201, nome:"Pix", clinicaId:501, clinicaNome:"Clínica Exemplo", ativo:true},
+  "2": {id:401, descricao:"Despesa de demonstração", valorPagar:75, valorPago:0, dataPagar:"2026-12-10"},
+  "3": {id:601, vendaId:101, descricao:"Recebimento de demonstração", valorReceber:150, valorRecebido:150, ativo:true},
+  "4": {id:602, vendaId:102, descricao:"Recebimento inativado de demonstração", valorReceber:90, ativo:false, dataRemocao:"2026-12-10"},
+  "5": {vendaId:101, dataConta:"2026-12-10", clinicaNome:"Clínica Exemplo", valorVenda:150, ativo:true},
+  "6": vendaExemplo,
+  "7": vendaExemplo,
+  "8": {...vendaExemplo, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", usuarioCadastroNome:"Usuário de Demonstração"},
+  "9": {...itemExemplo, vendaId:101, valorTotal:150},
+  "10": itemExemplo,
+  "11": {id:701, formaPagamento:"Pix", numeroParcelas:1, valor:150}
+};
+
 for (const [rotulo, opcoes] of [["Atendimento", catalogo], ["Financeiro", financeiro]]) {
   const grupo = document.createElement("optgroup");
   grupo.label = rotulo;
@@ -25,7 +42,7 @@ function informar(texto, erro = false) {
 function mostrarFiltros() {
   const itemFinanceiro = financeiro[tipo.value];
   filtros.replaceChildren();
-  exemplo.hidden = Boolean(itemFinanceiro);
+  exemplo.textContent = itemFinanceiro ? "Testar com dados fictícios" : "Testar com ID 101";
   const parametros = itemFinanceiro?.parametros ?? [
     {nome:"id", rotulo:"ID do registro", tipo:"integer", obrigatorio:true}
   ];
@@ -75,8 +92,10 @@ function mostrarRegistro(id, campos, demo = false) {
   limpar.hidden = false;
 }
 
-function mostrarFinanceiro(registros) {
-  informar(registros.length ? registros.length + " registro(s) nesta resposta." : "Nenhum registro encontrado.");
+function mostrarFinanceiro(registros, demonstracao = false) {
+  resultado.replaceChildren();
+  const resumo = registros.length ? registros.length + " registro(s) nesta resposta." : "Nenhum registro encontrado.";
+  informar(demonstracao ? "Demonstração · " + financeiro[tipo.value].nome + " · " + resumo : resumo);
   for (const [indice, registro] of registros.entries()) {
     const artigo = document.createElement("article");
     const titulo = document.createElement("h3");
@@ -135,8 +154,12 @@ formulario.addEventListener("submit", async evento => {
 });
 
 exemplo.addEventListener("click", () => {
-  filtros.querySelector("input").value = "101";
   token.value = "";
+  if (Object.hasOwn(financeiro, tipo.value)) {
+    mostrarFinanceiro([exemplosFinanceiros[tipo.value]], true);
+    return;
+  }
+  filtros.querySelector("input").value = "101";
   mostrarRegistro("101", catalogo[tipo.value].campos, true);
 });
 
