@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel QuarkClinic</title>
+<link rel="stylesheet" href="estilos.css">
+<script defer src="catalogo.js"></script>
+<script defer src="painel.js"></script>
+</head>
+<body>
+<header><div class="marca"><span aria-hidden="true">Q</span><strong>QuarkClinic</strong></div><p>Demonstração</p></header>
+<main>
+<section class="intro">
+  <p>Atendimento</p>
+  <h1>Painel de consultas</h1>
+  <p>Localize registros por ID e visualize os detalhes em um só lugar.</p>
+</section>
+<section aria-labelledby="categorias">
+  <h2 id="categorias">Tipos de registro</h2>
+  <nav id="atalhos" aria-label="Tipos de registro"></nav>
+</section>
+<div class="painel">
+  <form id="consulta">
+    <h2>Nova consulta</h2>
+    <label for="tipo">Tipo de registro</label>
+    <select id="tipo" required></select>
+    <label for="registro">ID do registro</label>
+    <input id="registro" inputmode="numeric" maxlength="19" pattern="[0-9]{1,19}" placeholder="Ex. 101" required aria-describedby="ajuda">
+    <p id="ajuda">Os resultados usam dados fictícios.</p>
+    <button class="principal">Consultar registro</button>
+    <button id="exemplo" type="button" class="secundario">Testar com ID 101</button>
+  </form>
+  <section class="resultado" aria-labelledby="titulo-resultado">
+    <div class="linha"><h2 id="titulo-resultado">Resultado</h2><button id="limpar" type="button" class="secundario" hidden>Limpar</button></div>
+    <p id="mensagem" role="status">Selecione um tipo de registro e informe o ID para consultar.</p>
+    <dl id="resultado" hidden></dl>
+  </section>
+</div>
+</main>
+</body>
+</html>
