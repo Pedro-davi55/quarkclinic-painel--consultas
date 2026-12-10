@@ -13,7 +13,7 @@ const rotulosFinanceiros = {
   "usuarioRemocao": "Removido por",
   "id": "ID",
   "nome": "Nome",
-  "ativo": "Ativo",
+  "ativo": "Status",
   "clinicaId": "ID da clínica",
   "valorDesconto": "Valor do desconto",
   "valorAcrescimo": "Valor do acréscimo",
@@ -72,8 +72,8 @@ const rotulosFinanceiros = {
 const itemExemplo = {id:301, nome:"Serviço de demonstração", quantidade:1, valor:150};
 const exemplosFinanceiros = {
   "4": [
-    {id:"601", descricao:"Recebimento de consulta", valorReceber:150, dataRemocao:"10/12/26 14:30:00"},
-    {id:"602", descricao:"Recebimento de procedimento", valorReceber:85.5, dataRemocao:"10/12/26 15:10:32"}
+    {id:"601", descricao:"Recebimento de consulta", valorReceber:150, dataRemocao:"10/12/26 14:30:00", ativo:false},
+    {id:"602", descricao:"Recebimento de procedimento", valorReceber:85.5, dataRemocao:"10/12/26 15:10:32", ativo:false}
   ],
   "2": {id:401, descricao:"Despesa de demonstração", valorPagar:75, valorPago:0, dataPagar:"2026-12-10", deletadoPor:"Usuário de Demonstração"},
   "8": {id:101, descricao:"Venda de demonstração", valorTotal:150, ativo:true, dataConta:"10/12/26", dateCreated:"10/12/26 14:30:00", ultimaAlteracaoItem:"10/12/26 15:10:32", usuarioCadastroNome:"Usuário de Demonstração"},
@@ -156,13 +156,19 @@ function mostrarRegistro(id, campos, demo = false) {
 
 const moeda = new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"});
 
+function statusAtivo(valor) {
+  if (valor === true) return "Ativo";
+  if (valor === false) return "Inativo";
+  return "—";
+}
+
 function tabelaContas(registros) {
   const area = document.createElement("div");
   area.className = "tabela-contas";
   const tabela = document.createElement("table");
   tabela.setAttribute("aria-label", "Contas a receber inativas");
   const cabecalho = tabela.createTHead().insertRow();
-  for (const rotulo of ["ID da conta", "Descrição", "Valor", "Data da inativação", "Ação"]) {
+  for (const rotulo of ["ID da conta", "Descrição", "Valor", "Data da inativação", "Status", "Ação"]) {
     const coluna = document.createElement("th");
     coluna.scope = "col";
     coluna.textContent = rotulo;
@@ -176,6 +182,7 @@ function tabelaContas(registros) {
     linha.insertCell().textContent = conta.descricao || "—";
     linha.insertCell().textContent = typeof conta.valorReceber === "number" ? moeda.format(conta.valorReceber) : "—";
     linha.insertCell().textContent = conta.dataRemocao || "—";
+    linha.insertCell().textContent = statusAtivo(conta.ativo);
     const copiar = document.createElement("button");
     copiar.type = "button";
     copiar.textContent = "Copiar ID";
@@ -216,7 +223,7 @@ function mostrarFinanceiro(registros, demonstracao = false) {
     titulo.textContent = "Registro " + (indice + 1);
     const campos = financeiro[tipo.value].campos
       .filter(chave => Object.hasOwn(registro, chave))
-      .map(chave => ({rotulo: rotulosFinanceiros[chave], valor: registro[chave]}));
+      .map(chave => ({rotulo: rotulosFinanceiros[chave], valor: chave === "ativo" ? statusAtivo(registro[chave]) : registro[chave]}));
     artigo.append(titulo, criarLista(campos));
     resultado.append(artigo);
   }
