@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel QuarkClinic</title>
+<link rel="stylesheet" href="estilos.css">
+<script defer src="catalogo.js"></script>
+<script defer src="finance-catalogo.js"></script>
+<script defer src="painel.js"></script>
+</head>
+<body>
+<header><div class="marca"><span aria-hidden="true">Q</span><strong>QuarkClinic</strong></div><p>Demonstração</p></header>
+<main>
+<section class="intro">
+  <p>Atendimento</p>
+  <h1>Painel de consultas</h1>
+  <p>Explore consultas de atendimento e do financeiro com dados fictícios.</p>
+</section>
+<section class="bloco-consultas" aria-label="Consultas do QuarkClinic">
+  <div class="painel">
+    <section aria-labelledby="titulo-demonstracao" class="resultado">
+      <h2 id="titulo-demonstracao">Consulta de demonstração</h2>
+      <label for="tipo">Tipo de registro</label>
+      <select id="tipo" required></select>
+      <button id="exemplo" type="button" class="principal">Testar com dados fictícios</button>
+      <p><a href="https://quarkclinic-painel.stablebream68.chatgpt.site/">Abrir painel privado para consultas reais</a></p>
+    </section>
+    <section class="resultado" aria-labelledby="titulo-resultado">
+      <div class="linha"><h2 id="titulo-resultado">Resultado</h2><button id="limpar" type="button" class="secundario" hidden>Limpar</button></div>
+      <p id="mensagem" role="status">Selecione o tipo de consulta e clique em Testar com dados fictícios.</p>
+      <div id="resultado"></div>
+    </section>
+  </div>
+</section>
+</main>
+</body>
+</html>
